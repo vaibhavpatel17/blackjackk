@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>BLACKJAKK Clothing — Shop</title>
+<style>
+  :root{
+    --bg:#f5f5f5; --card:#fff; --accent:#111; --muted:#666;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Poppins,system-ui,Roboto,Arial,sans-serif;background:var(--bg);color:var(--accent);-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+
+  /* header */
+  header{position:relative;height:70vh;min-height:420px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .bg-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:0}
+  .overlay{position:absolute;inset:0;background:rgba(0,0,0,0.38);z-index:1}
+  .hero{position:relative;z-index:2;text-align:center;color:#fff;padding:0 18px}
+  .hero h1{font-size:3rem;margin:0 0 10px;letter-spacing:2px}
+  .hero .hero-btn{display:inline-block;padding:12px 28px;border-radius:50px;background:#fff;color:#000;font-weight:700;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,0.15)}
+
+  /* main layout */
+  main{max-width:1200px;margin:40px auto;padding:0 18px}
+
+  /* filter buttons */
+  .filter-buttons{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:28px}
+  .filter-buttons button{padding:8px 18px;border-radius:999px;border:2px solid var(--accent);background:#fff;cursor:pointer;font-weight:600;box-shadow:0 4px 12px rgba(0,0,0,0.06)}
+  .filter-buttons button.active{background:var(--accent);color:#fff}
+
+  /* products grid */
+  .products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:28px}
+  .product{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,0.06);transition:transform .22s,box-shadow .22s;display:flex;flex-direction:column}
+  .product:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(0,0,0,0.10)}
+  .product .thumb{width:100%;height:260px;object-fit:cover;background:#eee}
+  .product .info{padding:12px 14px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+  .product h3{margin:0 0 8px;font-size:1rem}
+  .product p.price{margin:0;color:var(--accent);font-weight:700}
+  .product .actions{display:flex;gap:10px;margin-top:12px}
+  .btn{display:inline-block;padding:10px 14px;border-radius:10px;background:#000;color:#fff;text-decoration:none;font-weight:700;border:none;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(0,0,0,0.06)}
+  .small{padding:8px 10px;border-radius:8px;font-size:.95rem}
+
+  /* cart button fixed */
+  .cart-toggle{position:fixed;right:18px;bottom:18px;z-index:1200;background:#111;color:#fff;border-radius:999px;padding:12px 16px;box-shadow:0 10px 30px rgba(0,0,0,0.25);cursor:pointer}
+  .cart-bubble{background:#fff;color:#111;padding:2px 8px;border-radius:999px;font-weight:700;margin-left:8px;font-size:.9rem}
+
+  /* cart drawer */
+  .cart-drawer{position:fixed;right:0;top:0;height:100vh;width:360px;max-width:92vw;background:#fff;box-shadow:-18px 0 40px rgba(0,0,0,0.12);z-index:1300;transform:translateX(110%);transition:transform .32s ease;padding:18px;display:flex;flex-direction:column}
+  .cart-drawer.open{transform:translateX(0)}
+  .cart-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid #eee}
+  .cart-items{flex:1;overflow:auto;padding:12px 0}
+  .cart-item{display:flex;gap:10px;align-items:center;padding:10px 6px;border-bottom:1px solid #f2f2f2}
+  .cart-item img{width:62px;height:62px;object-fit:cover;border-radius:8px}
+  .cart-item .meta{flex:1}
+  .cart-item .meta h4{margin:0;font-size:0.95rem}
+  .qty-controls{display:flex;gap:6px;align-items:center;margin-top:8px}
+  .qty-controls button{padding:6px 8px;border-radius:6px;border:1px solid #ddd;background:#fff;cursor:pointer}
+  .cart-footer{border-top:1px solid #eee;padding-top:12px;margin-top:12px}
+
+  /* popup gallery */
+  .popup{position:fixed;inset:0;background:rgba(0,0,0,0.85);display:none;align-items:center;justify-content:center;z-index:1400;flex-direction:column;padding:20px}
+  .popup.open{display:flex}
+  .popup .image{max-width:90%;max-height:70vh;border-radius:10px;object-fit:contain;box-shadow:0 20px 60px rgba(0,0,0,0.6)}
+  .popup .controls{display:flex;gap:8px;margin-top:12px;align-items:center}
+  .popup .thumb{width:72px;height:72px;object-fit:cover;border-radius:8px;opacity:.9;border:2px solid rgba(255,255,255,0.08);cursor:pointer}
+  .popup .close{position:absolute;right:20px;top:18px;color:#fff;font-size:28px;cursor:pointer}
+
+  /* responsive */
+  @media(max-width:900px){
+    .product .thumb{height:200px}
+    .cart-drawer{width:92vw}
+  }
+  @media(max-width:600px){
+    header{height:50vh}
+    .hero h1{font-size:1.7rem}
+    .product .thumb{height:180px}
+    .filter-buttons{gap:8px}
+    .cart-drawer{right:0;left:auto}
+  }
+
+  /* tiny helper */
+  .muted{color:#777;font-size:.92rem}
+  /* ---------- TOAST NOTIFICATION (TOP) ---------- */
+.toast {
+  position: fixed;
+  top: -60px; /* hidden */
+  left: 50%;
+  transform: translateX(-50%);
+  background: #111;
+  color: #fff;
+  padding: 12px 22px;
+  border-radius: 50px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  opacity: 0;
+  transition: all 0.4s ease;
+  z-index: 2000;
+  box-shadow: 0px 8px 22px rgba(0,0,0,0.25);
+}
+
+.toast.show {
+  top: 20px;   /* visible */
+  opacity: 1;
+}
+
+</style>
+</head>
+<body>
+
+  <!-- HERO -->
+  <header>
+    <img class="bg-img" src="HNAGER 2.png" alt="hanger background" fit="cover" height="800" />
+    <div class="overlay"></div>
+    <div class="hero">
+      <h1>BLACKJAKK CLOTHING</h1>
+      <a class="hero-btn" href="#shop">Shop Now</a>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main id="shop">
+    <h2 style="text-align:center;margin-bottom:18px">New Drops</h2>
+
+    <!-- FILTERS -->
+    <div class="filter-buttons" aria-label="Product filters">
+      <button class="active" data-cat="all">All</button>
+      <button data-cat="socks">Socks</button>
+      <button data-cat="hoodie">Hoodies</button>
+      <button data-cat="jersey">Jerseys</button>
+      <button data-cat="print">Print  Your Own</button>
+      <button data-cat="oversized">Oversized Tees</button>
+      <button data-cat="keychain">Keychains</button>
+    </div>
+
+    <!-- PRODUCTS GRID -->
+    <div class="products">
+
+      <!-- NOTE: keep src filenames matching your images/ folder -->
+      <!-- SOCKS -->
+      <div class="product socks" data-gallery='["SOCKS.png","socks-onfeet.png"]'>
+        <img class="thumb" src="SOCKS.png" alt="Flame socks" onclick="openGalleryFromElement(this)"/>
+        <div class="info">
+          <div>
+            <h3>Flame Socks</h3>
+            <p class="price">₹199</p>
+          </div>
+          <div class="actions">
+            <button class="btn" onclick="addToCart(event, {id:'socks-1', name:'Flame Socks', price:199, img:'SOCKS.png'})">Add to cart</button>
+            <button class="btn ghost small" onclick="openGalleryFromElement(event.target.closest('.product'))">View</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="product socks" data-gallery='["socks-onfeet.png","SOCKS.png"]'>
+        <img class="thumb" src="socks-onfeet.png" alt="Flame socks on feet" onclick="openGalleryFromElement(this)"/>
+        <div class="info">
+          <div>
+            <h3>Flame Socks — On Feet</h3>
+            <p class="price">₹199</p>
+          </div>
+          <div class="actions">
+            <button class="btn" onclick="addToCart(event, {id:'socks-2', name:'Flame Socks (On Feet)', price:199, img:'socks-onfeet.png'})">Add to cart</button>
+            <button class="btn ghost small" onclick="openGalleryFromElement(event.target.closest('.product'))">View</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- HOODIES -->
+      <div class="product hoodie" data-gallery='["hoodie1.png","hoodie2.png"]'>
+        <img class="thumb" src="hoodie1.png" alt="Hoodie 1" onclick="openGalleryFromElement(this)"/>
+        <div class="info">
+          <div>
+            <h3>Street Hoodie</h3>
+            <p class="price">₹1299</p>
+          </div>
+          <div class="actions">
+            <button class="btn" onclick="addToCart(event, {id:'hoodie-1', name:'Street Hoodie', price:1299, img:'hoodie1.png'})">Add to cart</button>
+            <button class="btn ghost small" onclick="openGalleryFromElement(event.target.closest('.product'))">View</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="product hoodie" data-gallery='["hoodie2.png","hoodie1.png"]'>
+        <img class="thumb" src="hoodie2.png" alt="Hoodie 2" onclick="openGalleryFromElement(this)"/>
+        <div class="info">
+          <div>
+            <h3>Street Hoodie (Variant)</h3>
+            <p class="price">₹1299</p>
+          </div>
+          <div class="actions">
+            <button class="btn" onclick="addToCart(event, {id:'hoodie-2', name:'Street Hoodie (Variant)', price:1299, img:'hoodie2.png'})">Add to cart</button>
+            <button class="btn ghost small" onclick="openGalleryFromElement(event.target.closest('.product'))">View</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRINT -->
+      <div class="product print" data-gallery='["images/print-collection.png"]'>
+        <img class="thumb" src="images/print-collection.png" alt="Print on your own" onclick="openGalleryFromElement(this)"/>
+        <div class="info">
+          <div>
+            <h3>Print On Your Own</h3>
+            <p class="price">Custom</p>
+          </div>
+          <div class="actions">
+            <button class="btn" onclick="addToCart(event, {id:'print-1', name:'Print On Your Own', price:499, img:'images/print-collection.png'})">Add to cart</button>
+            <button class="btn ghost small" onclick="openGalleryFromElement(event.target.closest('.product'))">View</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- JERSEYS -->
+      <div class="product jersey" data-gallery='["madrid-front.png","madrid-back.png"]'>
+        <img class="thumb" src="madrid-front.png" alt="Madrid front" onclick="openGalleryFromElement(this)"/>
+        <div class="info">
+          <div>
+            <h3>Real Madrid (Front)</h3>
+            <p class="price">₹899</p>
+          </div>
+          <div class="actions">
+            <button class="btn" onclick="addToCart(event, {id:'madrid-f', name:'Real Madrid (Front)', price:899, img:'madrid-front.png'})">Add to cart</button>
+            <button class="btn ghost small" onclick="openGalleryFromElement(event.target.closest('.product'))">View</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="product jersey" data-gallery='["madrid-back.png","madrid-front.png"]'>
+        <img class="thumb" src="madrid-back.png" alt="Madrid back" onclick="openGalleryFromElement(this)"/>
+        <div class="info">
+          <div>
+            <h3>Real Madrid (Back)</h3>
+            <p class="price">₹899</p>
+          </div>
+          <div class="actions">
+            <button class="btn" onclick="addToCart(event, {id:'madrid-b', name:'Real Madrid (Back)', price:899, img:'madrid-back.png'})">Add to cart</button>
+            <button class="btn ghost small" onclick="openGalleryFromElement(event.target.closest('.product'))">View</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="product jersey" data-gallery='["manu-front.png","manu-back.png"]'>
+        <img class="thumb" src="manu-front.png" alt="Man U front" onclick="openGalleryFromElement(this)"/>
+        <div class="info">
+          <div>
+            <h3>Manchester United (Front)</h3>
+            <p class="price">₹899</p>
+          </div>
+          <div class="actions">
+            <button class="btn" onclick="addToCart(event, {id:'manu-f', name:'Man U (Front)', price:899, img:'manu-front.png'})">Add to cart</button>
+            <button class="btn ghost small" onclick="openGalleryFromElement(event.target.closest('.product'))">View</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="product jersey" data-gallery='["manu-back.png","manu-front.png"]'>
+        <img class="thumb" src="manu-back.png" alt="Man U back" onclick="openGalleryFromElement(this)"/>
+        <div class="info">
+          <div>
+            <h3>Manchester United (Back)</h3>
+            <p class="price">₹899</p>
+          </div>
+          <div class="actions">
+            <button class="btn" onclick="addToCart(event, {id:'manu-b', name:'Man U (Back)', price:899, img:'manu-back.png'})">Add to cart</button>
+            <button class="btn ghost small" onclick="openGalleryFromElement(event.target.closest('.product'))">View</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KEYCHAIN -->
+      <div class="product keychain" data-gallery='["keychain.png"]'>
+        <img class="thumb" src="keychain.png" alt="Keychain" onclick="openGalleryFromElement(this)"/>
+        <div class="info">
+          <div>
+            <h3>Custom Keychain</h3>
+            <p class="price">₹199</p>
+          </div>
+          <div class="actions">
+            <button class="btn" onclick="addToCart(event, {id:'key-1', name:'Custom Keychain', price:199, img:'keychain.png'})">Add to cart</button>
+            <button class="btn ghost small" onclick="openGalleryFromElement(event.target.closest('.product'))">View</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- CART TOGGLE -->
+  <button class="cart-toggle" id="cartToggle">Cart <span class="cart-bubble" id="cartCount">0</span></button>
+
+  <!-- CART DRAWER -->
+  <aside class="cart-drawer" id="cartDrawer" aria-hidden="true">
+    <div class="cart-head">
+      <strong>Shopping Cart</strong>
+      <div>
+        <button class="btn ghost small" onclick="clearCart()">Clear</button>
+        <button class="btn small" onclick="closeCart()">Close</button>
+      </div>
+    </div>
+
+    <div class="cart-items" id="cartItems"></div>
+
+    <div class="cart-footer">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div class="muted">Subtotal</div>
+        <div id="cartSubtotal" style="font-weight:700">₹0</div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn" onclick="checkout()">Checkout</button>
+        <button class="btn ghost" onclick="closeCart()">Continue Shopping</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- POPUP GALLERY -->
+  <div class="popup" id="galleryPopup" aria-hidden="true">
+    <div class="close" onclick="closeGallery()" style="position:absolute;right:20px;top:18px;color:#fff;font-size:28px;cursor:pointer">&times;</div>
+    <img id="popupImage" class="image" src="" alt="">
+    <div class="controls" id="popupThumbs"></div>
+  </div>
+
+<script>
+/* -------------------------
+  FILTERS
+--------------------------*/
+const filterBtns = document.querySelectorAll('.filter-buttons button');
+const products = document.querySelectorAll('.product');
+
+filterBtns.forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    filterBtns.forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const cat = btn.dataset.cat;
+    products.forEach(p=>{
+      p.style.display = (cat === 'all' || p.classList.contains(cat)) ? 'block' : 'none';
+    });
+  });
+});
+
+/* -------------------------
+  POPUP GALLERY
+  Usage: elements have data-gallery='["img1.png","img2.png"]'
+--------------------------*/
+const galleryPopup = document.getElementById('galleryPopup');
+const popupImage = document.getElementById('popupImage');
+const popupThumbs = document.getElementById('popupThumbs');
+
+function openGalleryFromElement(el){
+  // el can be the product div OR the image inside it
+  let product = el.closest ? el.closest('.product') : el; // handle when passing image
+  if(!product) product = el;
+  const data = product.dataset.gallery;
+  let arr;
+  try { arr = JSON.parse(data); } catch(e){ arr = [ product.querySelector('img').src ]; }
+  openGallery(arr);
+}
+function openGallery(images){
+  if(!images || images.length===0) return;
+  galleryPopup.classList.add('open');
+  popupImage.src = images[0];
+  popupThumbs.innerHTML = '';
+  images.forEach((src,i)=>{
+    const t = document.createElement('img');
+    t.src = src;
+    t.className = 'thumb';
+    t.onclick = ()=> popupImage.src = src;
+    popupThumbs.appendChild(t);
+  });
+  galleryPopup.setAttribute('aria-hidden','false');
+}
+function closeGallery(){
+  galleryPopup.classList.remove('open');
+  galleryPopup.setAttribute('aria-hidden','true');
+  popupImage.src = '';
+  popupThumbs.innerHTML = '';
+}
+document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeGallery(); });
+
+/* -------------------------
+  CART (localStorage)
+--------------------------*/
+const CART_KEY = 'blackjackk_cart_v1';
+let cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+
+const cartToggle = document.getElementById('cartToggle');
+const cartDrawer = document.getElementById('cartDrawer');
+const cartItemsEl = document.getElementById('cartItems');
+const cartCountEl = document.getElementById('cartCount');
+const cartSubtotalEl = document.getElementById('cartSubtotal');
+
+function saveCart(){
+  localStorage.setItem(CART_KEY, JSON.stringify(cart));
+  renderCart();
+}
+
+function addToCart(evt, product){
+  evt.stopPropagation();
+
+  const existing = cart.find(i=>i.id===product.id);
+  if(existing){
+    existing.qty++;
+  } else {
+    cart.push({...product, qty:1});
+  }
+
+  saveCart();
+
+  showToast(product.name + " added to cart!");  // ✅ NEW LINE
+}
+
+
+function renderCart(){
+  cartItemsEl.innerHTML = '';
+  if(cart.length === 0){
+    cartItemsEl.innerHTML = '<div class="muted" style="padding:18px;text-align:center">Your cart is empty</div>';
+    cartCountEl.textContent = '0';
+    cartSubtotalEl.textContent = '₹0';
+    return;
+  }
+  let subtotal = 0;
+  cart.forEach(item=>{
+    subtotal += item.price * item.qty;
+    const row = document.createElement('div');
+    row.className = 'cart-item';
+    row.innerHTML = `
+      <img src="${item.img}" alt="${escapeHtml(item.name)}" />
+      <div class="meta">
+        <h4>${escapeHtml(item.name)}</h4>
+        <div class="muted">₹${item.price} • <span style="font-weight:700">x${item.qty}</span></div>
+        <div class="qty-controls">
+          <button onclick="decreaseQty('${item.id}')">-</button>
+          <div style="min-width:22px;text-align:center">${item.qty}</div>
+          <button onclick="increaseQty('${item.id}')">+</button>
+          <button style="margin-left:8px" onclick="removeItem('${item.id}')">Remove</button>
+        </div>
+      </div>
+    `;
+    cartItemsEl.appendChild(row);
+  });
+  cartCountEl.textContent = cart.reduce((s,i)=>s+i.qty,0);
+  cartSubtotalEl.textContent = '₹' + subtotal;
+}
+
+function increaseQty(id){
+  const it = cart.find(i=>i.id===id);
+  if(it){ it.qty++; saveCart(); }
+}
+function decreaseQty(id){
+  const it = cart.find(i=>i.id===id);
+  if(it){ it.qty = Math.max(1, it.qty-1); saveCart(); }
+}
+function removeItem(id){
+  cart = cart.filter(i=>i.id!==id);
+  saveCart();
+}
+function clearCart(){
+  if(!confirm('Clear cart?')) return;
+  cart = [];
+  saveCart();
+}
+function openCart(){
+  cartDrawer.classList.add('open');
+  cartDrawer.setAttribute('aria-hidden','false');
+  renderCart();
+}
+function closeCart(){
+  cartDrawer.classList.remove('open');
+  cartDrawer.setAttribute('aria-hidden','true');
+}
+cartToggle.addEventListener('click', openCart);
+
+function checkout(){
+  if(cart.length===0){ alert('Cart is empty'); return; }
+  // simple checkout behavior: open Instagram DM note with order summary (or you can implement payment)
+  let lines = ['Order from BLACKJAKK Clothing:'];
+  cart.forEach(it=> lines.push(`${it.name} x${it.qty} - ₹${it.price * it.qty}`));
+  lines.push('Subtotal: ' + cart.reduce((s,i)=>s + i.price*i.qty,0));
+  const message = encodeURIComponent(lines.join('\n'));
+  // open WhatsApp or Instagram — here we open WhatsApp Web with message (if user prefers IG, replace with IG link)
+  const wa = `https://wa.me/?text=${message}`;
+  window.open(wa,'_blank');
+}
+
+/* small helper */
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* initial render */
+renderCart();
+
+/* close popup if click outside image */
+galleryPopup.addEventListener('click', (e)=>{
+  if(e.target === galleryPopup) closeGallery();
+});
+
+/* ------------ TOAST FUNCTION ------------- */
+function showToast(message) {
+  const t = document.getElementById('toast');
+  t.textContent = message;
+
+  t.classList.add('show');
+
+  setTimeout(() => {
+    t.classList.remove('show');
+  }, 2000);
+}
+
+</script>
+<div id="toast" class="toast">Added to cart</div>
+
+</body>
+</html>
